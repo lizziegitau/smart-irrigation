@@ -1,0 +1,67 @@
+/* Page layout for App.jsx: header, API status pill and the dashboard grid */
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; /* the pill drops below the title on very narrow screens */
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+/* API status pill: grey while checking, then green / orange / red */
+.status-pill {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--border);
+  color: var(--text);
+}
+
+.status-online {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Dark text on orange: white text on orange is hard to read */
+.status-warning {
+  background: var(--warning);
+  color: var(--text);
+}
+
+.status-offline {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* 2 columns: Controls (narrow) | Pump log (wide). minmax(0, ...) lets a column shrink below its content's width, so a wide table inside a card can't push the layout wider than the screen. */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+
+/* Span from the first to the last column line = full width */
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Narrow screens (< 800px): one column, everything stacks */
+@media (max-width: 799px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
