@@ -1,0 +1,100 @@
+/* Styles for PumpLog.jsx */
+
+.pump-log-summary {
+  margin: 0 0 0.5rem;
+}
+
+.pump-log-stale {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+/* The table scrolls inside the card instead of making the card very tall */
+.pump-log-scroll {
+  max-height: 350px;
+  overflow: auto; /* also scrolls sideways on very narrow screens */
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.pump-log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.pump-log-table th,
+.pump-log-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  white-space: nowrap; /* keep "20 Dec, 10:05:00" on one line */
+  border-bottom: 1px solid var(--border);
+}
+
+/* Header stays visible while the rows scroll underneath it */
+.pump-log-table th {
+  position: sticky;
+  top: 0;
+  background: var(--card-bg);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pump-log-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* A run that is still going: a light tint of the green */
+.pump-log-running td {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.pump-log-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* The pulsing green dot next to "Running…" */
+.pump-log-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: pump-log-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pump-log-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+/* Respect the OS "reduce motion" setting: keep the dot, stop the pulse */
+@media (prefers-reduced-motion: reduce) {
+  .pump-log-dot {
+    animation: none;
+  }
+}
+
+/* Trigger badges: shape from the shared .badge, colour from here */
+.pump-badge-auto {
+  background: var(--primary);
+  color: #fff;
+}
+
+.pump-badge-manual {
+  background: var(--info);
+  color: #fff;
+}
