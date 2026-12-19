@@ -1,0 +1,69 @@
+/* Styling for LineChart.jsx.
+   Classes rather than inline styles, so the look lives in one place and the
+   component stays about the maths. Colours come from the shared variables in
+   index.css, so the chart matches the rest of the dashboard. */
+
+.chart {
+  display: block;
+  overflow: visible; /* threshold labels sit in the right margin */
+}
+
+/* Axis numbers and time labels */
+.chart-label {
+  font-size: 11px;
+  fill: var(--muted);
+  font-family: inherit;
+}
+
+/* The faint horizontal lines behind the data */
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+/* The solid left and bottom edges of the plot */
+.chart-axis {
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+/* Dashed horizontal lines for the moisture thresholds */
+.chart-threshold {
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.chart-threshold-label {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* The number printed next to the newest reading */
+.chart-value-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Shown in place of the chart when there is nothing to plot */
+.chart-empty {
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+/* Vertical guide that follows the pointer */
+.chart-hover-line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.chart-hover-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+/* The pointer is a crosshair over the plot, so it reads as inspectable */
+.chart:hover {
+  cursor: crosshair;
+}
