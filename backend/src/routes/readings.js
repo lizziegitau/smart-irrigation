@@ -22,7 +22,9 @@ router.get('/latest', async (req, res) => {
   res.json(reading);
 });
 
-// GET /api/readings?hours=24 - reading history, oldest first
+// GET /api/readings?hours=24 - reading history, downsampled to at most 500 points
+const MAX_POINTS = 500;
+
 router.get('/', async (req, res) => {
   const hours = req.query.hours === undefined ? 24 : Number(req.query.hours);
 
@@ -30,13 +32,49 @@ router.get('/', async (req, res) => {
     throw badRequest('hours must be a whole number between 1 and 168');
   }
 
-  const since = new Date(Date.now() - hours * 60 * 60 * 1000);
+  const windowMs = hours * 60 * 60 * 1000;
+  const since = new Date(Date.now() - windowMs);
 
-  const readings = await Reading.find({ createdAt: { $gte: since } })
-    .sort({ createdAt: 1 })
-    .lean();
+  // Split the window into at most MAX_POINTS equal time slots ("buckets")
+  const bucketMs = Math.ceil(windowMs / MAX_POINTS);
 
-  res.json(readings);
+  const points = await Reading.aggregate([
+    // Only readings inside the window
+    { $match: { createdAt: { $gte: since } } },
+    {
+      // Put each reading in its time slot and average each slot
+      $group: {
+        _id: {
+          $min: [
+            {
+              $floor: {
+                $divide: [{ $subtract: ['$createdAt', since] }, bucketMs],
+              },
+            },
+            MAX_POINTS - 1,
+          ],
+        },
+        createdAt: { $min: '$createdAt' },
+        soilMoisture: { $avg: '$soilMoisture' },
+        temperature: { $avg: '$temperature' },
+        humidity: { $avg: '$humidity' },
+      },
+    },
+    // Oldest first
+    { $sort: { createdAt: 1 } },
+    {
+      // Final shape of each point, with rounded values
+      $project: {
+        _id: 0,
+        createdAt: 1,
+        soilMoisture: { $round: ['$soilMoisture', 0] },
+        temperature: { $round: ['$temperature', 1] },
+        humidity: { $round: ['$humidity', 0] },
+      },
+    },
+  ]);
+
+  res.json(points);
 });
 
 module.exports = router;
