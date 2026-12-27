@@ -34,6 +34,22 @@ function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
+// Finds the smallest and largest finite numbers without spreading
+// an entire array into Math.min() or Math.max().
+function getMinMax(values) {
+  let min = Infinity;
+  let max = -Infinity;
+
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      if (value < min) min = value;
+      if (value > max) max = value;
+    }
+  }
+
+  return { min, max };
+}
+
 // "14:30" for a short range, "18 Dec" for a long one. Written by hand rather than
 // with toLocaleTimeString so it looks the same on every examiner's laptop.
 function formatTime(ms, spansMoreThanADay) {
@@ -68,8 +84,7 @@ function resolveYRange(values, yMin, yMax) {
     return { lo: givenMin ? yMin : 0, hi: givenMax ? yMax : 1 };
   }
 
-  const dataLo = Math.min(...safe);
-  const dataHi = Math.max(...safe);
+  const { min: dataLo, max: dataHi } = getMinMax(safe);
   const padding = (dataHi - dataLo) * 0.1;
 
   return widenIfFlat(givenMin ? yMin : dataLo - padding, givenMax ? yMax : dataHi + padding);
@@ -123,8 +138,7 @@ export default function LineChart({
   const times = data.map((d) => toTime(d.time));
   const values = data.map((d) => Number(d.value));
 
-  const tMin = Math.min(...times);
-  const tMax = Math.max(...times);
+  const { min: tMin, max: tMax } = getMinMax(times);
   const spansMoreThanADay = tMax - tMin > DAY_MS;
 
   const { lo, hi } = resolveYRange(values, yMin, yMax);
@@ -208,9 +222,11 @@ export default function LineChart({
     setHoverIndex(nearest);
   }
 
+  const { min: valueMin, max: valueMax } = getMinMax(values);
+
   const summary =
     `${label}: ${data.length} readings, ` +
-    `from ${formatValue(Math.min(...values))}${unit} to ${formatValue(Math.max(...values))}${unit}`;
+    `from ${formatValue(valueMin)}${unit} to ${formatValue(valueMax)}${unit}`;
 
   return (
     <svg
