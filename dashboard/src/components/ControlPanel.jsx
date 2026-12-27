@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import usePolling from '../hooks/usePolling';
-import { getSettings, updateSettings } from '../api';
+import { getLatestReading, getSettings, updateSettings } from '../api';
 import './ControlPanel.css';
 
 export default function ControlPanel() {
   const { data: settings, loading, refresh } = usePolling(getSettings, 10000);
+  const { data: reading } = usePolling(getLatestReading, 5000);
 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -117,6 +118,7 @@ export default function ControlPanel() {
       >
         {manualPump ? 'Turn pump OFF' : 'Turn pump ON'}
       </button>
+      {reading && <p>Actual pump status: {reading.pumpOn ? 'ON' : 'OFF'}</p>}
       {isAuto && <p className="muted">Switch to Manual to control the pump</p>}
       <p className="muted">For safety, the pump won't run if the water tank is LOW</p>
 
