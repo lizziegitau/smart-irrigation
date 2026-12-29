@@ -59,15 +59,15 @@ One period during which the pump was running. The backend creates these itself; 
 
 ## 3. Endpoints
 
-| Method | Endpoint                    | Purpose               |
-| ------ | --------------------------- | --------------------- |
-| POST   | `/api/readings`             | ESP32 sends a reading |
-| GET    | `/api/readings/latest`      | Latest reading        |
-| GET    | `/api/readings?hours=24`    | Reading history       |
-| GET    | `/api/settings`             | Current settings      |
-| PUT    | `/api/settings`             | Update settings       |
-| GET    | `/api/pump-events?limit=20` | Pump activity log     |
-| GET    | `/api/health`               | Server health check   |
+| Method | Endpoint                    | Purpose                                   |
+| ------ | --------------------------- | ----------------------------------------- |
+| POST   | `/api/readings`             | ESP32 sends a reading                     |
+| GET    | `/api/readings/latest`      | Latest reading                            |
+| GET    | `/api/readings?hours=24`    | Reading history (max 500 averaged points) |
+| GET    | `/api/settings`             | Current settings                          |
+| PUT    | `/api/settings`             | Update settings                           |
+| GET    | `/api/pump-events?limit=20` | Pump activity log                         |
+| GET    | `/api/health`               | Server health check                       |
 
 ### POST /api/readings
 
@@ -132,7 +132,27 @@ One period during which the pump was running. The backend creates these itself; 
 | ------- | ------------------------------------- | ------- |
 | `hours` | whole number from 1 to 168 (= 7 days) | `24`    |
 
-**Success: `200 OK`** returns an array of readings from the last `hours` hours, **oldest first**. Each item has the same shape as the `POST /api/readings` response. If there are no readings in that period, the array is empty (`[]`).
+**Success: `200 OK`** returns an array of **at most 500 points**, **oldest first**, covering the whole window.
+
+To keep the response small, the server **downsamples** the history: it splits the window into at most 500 equal time slots and returns **one averaged point per slot**. For 24 h each slot is about 3 minutes; for 7 days about 20 minutes. Slots with no readings are left out, and when there are only a few readings each one comes back as its own point.
+
+Each point has this shape:
+
+```json
+{
+  "createdAt": "2026-12-20T10:00:00.000Z",
+  "soilMoisture": 42,
+  "temperature": 24.5,
+  "humidity": 61
+}
+```
+
+- `createdAt`: time of the first reading in the slot
+- `soilMoisture`, `humidity`: slot average, rounded to a whole number
+- `temperature`: slot average, rounded to 1 decimal
+- No `_id`, `deviceId`, `waterLevel` or `pumpOn`. Use `GET /api/readings/latest` for a full reading.
+
+If there are no readings in that period, the array is empty (`[]`).
 
 **Errors: `400 Bad Request`** when `hours` is not a whole number from 1 to 168.
 
