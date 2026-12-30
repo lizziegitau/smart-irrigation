@@ -1,0 +1,110 @@
+/* Live reading cards (#10) */
+
+.reading-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  transition: opacity 0.3s;
+}
+
+/* Greyed out when the device has stopped sending data */
+.reading-grid.is-offline {
+  opacity: 0.5;
+}
+
+.reading-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+}
+
+.reading-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.reading-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.reading-note {
+  font-size: 0.8rem;
+  margin: 0.25rem 0 0;
+}
+
+.reading-status {
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+/* Soil moisture bar */
+.moisture-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.moisture-bar-fill {
+  height: 100%;
+  background: var(--muted);
+  transition: width 0.5s;
+}
+
+/* Status colours (text) */
+.status-dry {
+  color: var(--warning);
+}
+.status-good {
+  color: var(--primary);
+}
+.status-wet {
+  color: var(--info);
+}
+
+/* Status colours (bar) */
+.moisture-bar-fill.status-dry {
+  background: var(--warning);
+}
+.moisture-bar-fill.status-good {
+  background: var(--primary);
+}
+.moisture-bar-fill.status-wet {
+  background: var(--info);
+}
+
+/* Water tank and pump colours */
+.text-ok {
+  color: var(--primary);
+}
+.text-low {
+  color: var(--danger);
+}
+.text-off {
+  color: var(--muted);
+}
+
+/* Offline warning above the cards */
+.offline-banner {
+  background: #fff4e0;
+  border: 1px solid var(--warning);
+  color: #8a5300;
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+}
+
+.last-updated {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
