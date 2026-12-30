@@ -1,13 +1,14 @@
 const express = require('express');
 const Reading = require('../models/Reading');
 const { badRequest, notFound } = require('../utils/httpError');
+const { updatePumpLog } = require('../services/pumpLog');
 
 const router = express.Router();
 
 // POST /api/readings - save a new reading from the ESP32 / simulator
 router.post('/', async (req, res) => {
   const reading = await Reading.create(req.body ?? {});
-  // TODO (#8): update pump log here
+  await updatePumpLog(reading);
   res.status(201).json(reading);
 });
 
